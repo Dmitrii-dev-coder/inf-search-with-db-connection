@@ -6,6 +6,7 @@
 """
 
 import requests
+import time
 from src.config import API_CONFIG, COUNTRIES
 
 
@@ -169,6 +170,8 @@ def get_all_aeroplanes():
         )
         all_aeroplanes.extend(aeroplanes)
         print(f"  Найдено {len(aeroplanes)} самолётов")
+        # Задержка между запросами для соблюдения лимитов API
+        time.sleep(1)
 
     print(f"Всего получено {len(all_aeroplanes)} самолётов")
 
