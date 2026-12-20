@@ -6,10 +6,9 @@
 """
 
 from rich.console import Console
-from rich.table import Table
 from rich.panel import Panel
-from rich.text import Text
 from src.db_manager import DBManager
+from src.utils import create_aeroplanes_table, create_speed_table, format_callsign
 
 console = Console()
 
@@ -95,17 +94,10 @@ def show_all_aeroplanes(db_manager):
         console.print("[yellow]Нет данных[/yellow]")
         return
 
-    table = Table(title="Самолёты (всего: {})".format(len(results)))
-    table.add_column("[bold]№[/bold]", style="dim", width=4)
-    table.add_column("[bold]Позывной[/bold]", width=12)
-    table.add_column("[bold]Страна[/bold]", width=8)
-    table.add_column("[bold]Широта[/bold]", justify="right", width=10)
-    table.add_column("[bold]Долгота[/bold]", justify="right", width=11)
-    table.add_column("[bold]Скорость[/bold]", justify="right", style="green", width=10)
-    table.add_column("[bold]Высота[/bold]", justify="right", style="yellow", width=10)
+    table = create_aeroplanes_table("Самолёты (всего: {})".format(len(results)))
 
     for idx, plane in enumerate(results[:50], 1):  # показываем первые 50
-        callsign = plane["callsign"] if plane["callsign"] else "[dim]-[/dim]"
+        callsign = format_callsign(plane["callsign"])
         table.add_row(
             str(idx),
             str(callsign),
@@ -165,15 +157,10 @@ def show_high_speed_aeroplanes(db_manager):
     console.print(f"Средняя скорость: [bold]{avg_speed:.2f} м/с[/bold]")
     console.print("")
 
-    table = Table(title="Самолёты выше средней скорости")
-    table.add_column("[bold]№[/bold]", style="dim", width=4)
-    table.add_column("[bold]Позывной[/bold]", width=12)
-    table.add_column("[bold]Страна[/bold]", width=8)
-    table.add_column("[bold]Скорость[/bold]", justify="right", style="green", width=10)
-    table.add_column("[bold]Высота[/bold]", justify="right", style="yellow", width=10)
+    table = create_speed_table("Самолёты выше средней скорости")
 
     for idx, plane in enumerate(results[:50], 1):
-        callsign = plane["callsign"] if plane["callsign"] else "[dim]-[/dim]"
+        callsign = format_callsign(plane["callsign"])
         table.add_row(
             str(idx),
             str(callsign),
@@ -216,15 +203,10 @@ def search_aeroplanes_by_keyword(db_manager):
     console.print(f"[green]Найдено {len(results)} самолётов[/green]")
     console.print("")
 
-    table = Table(title="Результаты поиска")
-    table.add_column("[bold]№[/bold]", style="dim", width=4)
-    table.add_column("[bold]Позывной[/bold]", width=12)
-    table.add_column("[bold]Страна[/bold]", width=8)
-    table.add_column("[bold]Скорость[/bold]", justify="right", style="green", width=10)
-    table.add_column("[bold]Высота[/bold]", justify="right", style="yellow", width=10)
+    table = create_speed_table("Результаты поиска")
 
     for idx, plane in enumerate(results[:50], 1):
-        callsign = plane["callsign"] if plane["callsign"] else "[dim]-[/dim]"
+        callsign = format_callsign(plane["callsign"])
         table.add_row(
             str(idx),
             str(callsign),
