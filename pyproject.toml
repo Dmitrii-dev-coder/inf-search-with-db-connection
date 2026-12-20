@@ -1,0 +1,18 @@
+[project]
+name = "inf-search-with-db-connection"
+version = "0.1.0"
+description = "Приложение для получения данных о самолетах, находящихся сейчас в воздухе, с помощью открытого API https://opensky-network.org/ — и загружения полученных данных в созданные таблицы БД."
+authors = [
+    {name = "Goldyrev Dmitrii"}
+]
+requires-python = ">=3.14"
+dependencies = [
+    "requests",
+    "psycopg2-binary",
+    "rich",
+]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
