@@ -1,24 +1,47 @@
 """
 Модуль миграций.
 
-Содержит функции для создания таблиц в БД и заполнения их данными.
-Отвечает за инициализацию схемы базы данных и загрузку данных из API.
+Содержит функции для создания таблиц в БД на основе SQL-файлов
+и заполнения их данными.
 """
 
+import os
 from src.db_manager import DBManager
 from src.api import get_all_aeroplanes
 
 
 def create_tables(db_manager):
     """
-    Создать таблицы в базе данных.
+    Создать таблицы в базе данных на основе SQL-файлов.
 
-    Создаёт таблицы countries и aeroplanes, если они ещё не существуют.
+    Читает и выполняет SQL-файлы из папки migration для создания
+    таблиц countries и aeroplanes.
 
     Args:
         db_manager (DBManager): экземпляр менеджера БД с активным подключением.
     """
-    db_manager.create_tables()
+    if not db_manager.connection:
+        db_manager.connect()
+
+    # Путь к папке с SQL-файлами
+    migration_dir = os.path.join(os.path.dirname(__file__))
+
+    # Сортируем файлы для правильного порядка выполнения
+    sql_files = sorted([
+        f for f in os.listdir(migration_dir)
+        if f.endswith(".sql")
+    ])
+
+    for sql_file in sql_files:
+        sql_path = os.path.join(migration_dir, sql_file)
+        with open(sql_path, "r", encoding="utf-8") as file:
+            sql_query = file.read()
+
+        cursor = db_manager.connection.cursor()
+        cursor.execute(sql_query)
+        db_manager.connection.commit()
+        cursor.close()
+        print(f"Выполнен SQL-файл: {sql_file}")
 
 
 def fill_tables(db_manager):
