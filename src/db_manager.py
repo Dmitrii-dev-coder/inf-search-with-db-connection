@@ -37,13 +37,24 @@ class DBManager:
         Создаёт соединение на основе параметров из конфигурации.
         psycopg 3 автоматически обрабатывает UTF8.
         """
-        self.connection = psycopg.connect(
-            host="127.0.0.1",
-            port=self.config["port"],
-            dbname=self.config["dbname"],
-            user=self.config["user"],
-            password=self.config["password"],
-        )
+        try:
+            self.connection = psycopg.connect(
+                host=self.config["host"],
+                port=self.config["port"],
+                dbname=self.config["dbname"],
+                user=self.config["user"],
+                password=self.config["password"],
+            )
+        except psycopg.OperationalError:
+            # На Windows localhost может резолвиться в IPv6 (::1),
+            # который не поддерживается. Пробуем 127.0.0.1.
+            self.connection = psycopg.connect(
+                host="127.0.0.1",
+                port=self.config["port"],
+                dbname=self.config["dbname"],
+                user=self.config["user"],
+                password=self.config["password"],
+            )
 
     def close(self):
         """Закрыть соединение с базой данных."""

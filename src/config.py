@@ -43,7 +43,7 @@ env_vars = read_env_file(env_path)
 
 # Параметры подключения к БД PostgreSQL
 DB_CONFIG = {
-    "host": env_vars.get("DB_HOST", "127.0.0.1"),
+    "host": env_vars.get("DB_HOST", "localhost"),
     "port": int(env_vars.get("DB_PORT", "5432")),
     "dbname": env_vars.get("DB_NAME", "aircraft_db"),
     "user": env_vars.get("DB_USER", "postgres"),
