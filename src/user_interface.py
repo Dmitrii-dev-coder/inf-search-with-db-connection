@@ -7,6 +7,7 @@
 
 from rich.console import Console
 from rich.panel import Panel
+from rich.table import Table
 from src.db_manager import DBManager
 from src.utils import create_aeroplanes_table, create_speed_table, format_callsign
 
@@ -109,7 +110,7 @@ def show_all_aeroplanes(db_manager):
         )
 
     if len(results) > 50:
-        console.print(f"\n[dim>... ещё {len(results) - 50} записей ...[/dim]")
+        console.print(f"[dim]... ещё {len(results) - 50} записей ...[/dim]")
 
     console.print(table)
 
@@ -188,7 +189,10 @@ def search_aeroplanes_by_keyword(db_manager):
         border_style="cyan"
     ))
 
-    keyword = console.input("Введите ключевое слово (например, 'ACA'): ").strip()
+    console.print("[dim]Позывной состоит из кода авиакомпании и номера рейса (например BAW142).[/dim]")
+    console.print("[dim]Введите код авиакомпании, например: BAW (British Airways), RYR (Ryanair), ACA (Air Canada)[/dim]")
+    console.print("")
+    keyword = console.input("Введите ключевое слово: ").strip()
 
     if not keyword:
         console.print("[yellow]Ключевое слово не введено[/yellow]")

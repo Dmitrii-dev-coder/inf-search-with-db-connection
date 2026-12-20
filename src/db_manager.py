@@ -3,10 +3,11 @@
 
 Содержит класс DBManager для подключения к базе данных,
 создания таблиц и выполнения запросов.
+Использует psycopg 3 для корректной работы с кодировками на Windows.
 """
 
-import psycopg2
-from psycopg2.extras import RealDictCursor
+import psycopg
+from psycopg.rows import dict_row
 from src.config import DB_CONFIG
 
 
@@ -34,9 +35,10 @@ class DBManager:
         Установить соединение с базой данных PostgreSQL.
 
         Создаёт соединение на основе параметров из конфигурации.
+        psycopg 3 автоматически обрабатывает UTF8.
         """
-        self.connection = psycopg2.connect(
-            host=self.config["host"],
+        self.connection = psycopg.connect(
+            host="127.0.0.1",
             port=self.config["port"],
             dbname=self.config["dbname"],
             user=self.config["user"],
@@ -48,6 +50,68 @@ class DBManager:
         if self.connection:
             self.connection.close()
             self.connection = None
+
+    def insert_countries(self, countries_data):
+        """
+        Вставить данные о странах в таблицу countries.
+
+        Args:
+            countries_data (list): список словарей с данными о странах.
+                Каждый словарь содержит: name, country_code, opensky_name,
+                min_lat, min_lon, max_lat, max_lon.
+        """
+        if not self.connection:
+            self.connect()
+
+        with self.connection.cursor() as cursor:
+            for country in countries_data:
+                cursor.execute("""
+                    INSERT INTO countries (name, country_code, opensky_name, min_lat, min_lon, max_lat, max_lon)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s)
+                    ON CONFLICT DO NOTHING
+                """, (
+                    country["name"],
+                    country["country_code"],
+                    country["opensky_name"],
+                    country["min_lat"],
+                    country["min_lon"],
+                    country["max_lat"],
+                    country["max_lon"],
+                ))
+        self.connection.commit()
+        print(f"Вставлено {len(countries_data)} записей о странах")
+
+    def insert_aeroplanes(self, aeroplanes_data):
+        """
+        Вставить данные о самолётах в таблицу aeroplanes.
+
+        Args:
+            aeroplanes_data (list): список словарей с данными о самолётах.
+                Каждый словарь содержит: icao24, callsign, country,
+                longitude, latitude, velocity, altitude, last_contact.
+        """
+        if not self.connection:
+            self.connect()
+
+        with self.connection.cursor() as cursor:
+            for plane in aeroplanes_data:
+                cursor.execute("""
+                    INSERT INTO aeroplanes (icao24, callsign, country, longitude, latitude,
+                                           velocity, altitude, last_contact)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                    ON CONFLICT DO NOTHING
+                """, (
+                    plane["icao24"],
+                    plane["callsign"],
+                    plane["country"],
+                    plane["longitude"],
+                    plane["latitude"],
+                    plane["velocity"],
+                    plane["altitude"],
+                    plane["last_contact"],
+                ))
+        self.connection.commit()
+        print(f"Вставлено {len(aeroplanes_data)} записей о самолётах")
 
     def get_countries_and_aeroplanes_count(self):
         """
@@ -64,21 +128,18 @@ class DBManager:
         if not self.connection:
             self.connect()
 
-        cursor = self.connection.cursor(cursor_factory=RealDictCursor)
-        cursor.execute("""
-            SELECT
-                c.name,
-                c.country_code,
-                COUNT(a.id) AS aeroplanes_count
-            FROM countries c
-            LEFT JOIN aeroplanes a ON c.country_code = a.country
-            GROUP BY c.id, c.name, c.country_code
-            ORDER BY aeroplanes_count DESC
-        """)
-
-        results = cursor.fetchall()
-        cursor.close()
-        return [dict(row) for row in results]
+        with self.connection.cursor(row_factory=dict_row) as cursor:
+            cursor.execute("""
+                SELECT
+                    c.name,
+                    c.country_code,
+                    COUNT(a.id) AS aeroplanes_count
+                FROM countries c
+                LEFT JOIN aeroplanes a ON c.opensky_name = a.country
+                GROUP BY c.id, c.name, c.country_code
+                ORDER BY aeroplanes_count DESC
+            """)
+            return cursor.fetchall()
 
     def get_all_aeroplanes(self):
         """
@@ -92,17 +153,14 @@ class DBManager:
         if not self.connection:
             self.connect()
 
-        cursor = self.connection.cursor(cursor_factory=RealDictCursor)
-        cursor.execute("""
-            SELECT id, icao24, callsign, country, longitude, latitude,
-                   velocity, altitude, last_contact
-            FROM aeroplanes
-            ORDER BY velocity DESC
-        """)
-
-        results = cursor.fetchall()
-        cursor.close()
-        return [dict(row) for row in results]
+        with self.connection.cursor(row_factory=dict_row) as cursor:
+            cursor.execute("""
+                SELECT id, icao24, callsign, country, longitude, latitude,
+                       velocity, altitude, last_contact
+                FROM aeroplanes
+                ORDER BY velocity DESC
+            """)
+            return cursor.fetchall()
 
     def get_avg_speed(self):
         """
@@ -117,27 +175,24 @@ class DBManager:
         if not self.connection:
             self.connect()
 
-        cursor = self.connection.cursor()
-        cursor.execute("""
-            SELECT AVG(velocity) AS avg_speed
-            FROM aeroplanes
-        """)
-
-        result = cursor.fetchone()
-        cursor.close()
-
-        if result and result[0] is not None:
-            return float(result[0])
-        return 0.0
+        with self.connection.cursor(row_factory=dict_row) as cursor:
+            cursor.execute("""
+                SELECT AVG(velocity) AS avg_speed
+                FROM aeroplanes
+            """)
+            result = cursor.fetchone()
+            if result and result["avg_speed"] is not None:
+                return float(result["avg_speed"])
+            return 0.0
 
     def get_aeroplanes_with_higher_speed(self):
         """
         Получить список всех самолётов, у которых скорость выше средней.
 
-        Сначала вычисляе�� среднюю скорость, затем фильтрует самолёты.
+        Сначала вычисляет среднюю скорость, затем фильтрует самолёты.
 
         Returns:
-            list: список словарей с данными о самолётах со скоростью выше средней.
+            tuple: (список самолётов, средняя скорость)
                 Каждый словарь содержит: id, icao24, callsign, country,
                 longitude, latitude, velocity, altitude, last_contact.
         """
@@ -146,18 +201,15 @@ class DBManager:
 
         avg_speed = self.get_avg_speed()
 
-        cursor = self.connection.cursor(cursor_factory=RealDictCursor)
-        cursor.execute("""
-            SELECT id, icao24, callsign, country, longitude, latitude,
-                   velocity, altitude, last_contact
-            FROM aeroplanes
-            WHERE velocity > %s
-            ORDER BY velocity DESC
-        """, (avg_speed,))
-
-        results = cursor.fetchall()
-        cursor.close()
-        return [dict(row) for row in results], avg_speed
+        with self.connection.cursor(row_factory=dict_row) as cursor:
+            cursor.execute("""
+                SELECT id, icao24, callsign, country, longitude, latitude,
+                       velocity, altitude, last_contact
+                FROM aeroplanes
+                WHERE velocity > %s
+                ORDER BY velocity DESC
+            """, (avg_speed,))
+            return cursor.fetchall(), avg_speed
 
     def get_aeroplanes_with_keyword(self, keyword):
         """
@@ -177,15 +229,12 @@ class DBManager:
         if not self.connection:
             self.connect()
 
-        cursor = self.connection.cursor(cursor_factory=RealDictCursor)
-        cursor.execute("""
-            SELECT id, icao24, callsign, country, longitude, latitude,
-                   velocity, altitude, last_contact
-            FROM aeroplanes
-            WHERE callsign ILIKE %s
-            ORDER BY callsign
-        """, (f"%{keyword}%",))
-
-        results = cursor.fetchall()
-        cursor.close()
-        return [dict(row) for row in results]
+        with self.connection.cursor(row_factory=dict_row) as cursor:
+            cursor.execute("""
+                SELECT id, icao24, callsign, country, longitude, latitude,
+                       velocity, altitude, last_contact
+                FROM aeroplanes
+                WHERE callsign ILIKE %s
+                ORDER BY callsign
+            """, (f"%{keyword}%",))
+            return cursor.fetchall()

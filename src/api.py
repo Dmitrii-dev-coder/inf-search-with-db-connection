@@ -31,7 +31,7 @@ def get_country_bounding_boxes():
     """
     countries_data = []
 
-    for country_name, country_code, country_name_ru in COUNTRIES:
+    for country_name, country_code, country_name_ru, opensky_name in COUNTRIES:
         # Запрос к Nominatim API для получения границ страны
         params = {
             "q": country_name,
@@ -63,6 +63,7 @@ def get_country_bounding_boxes():
                         "name": country_name,
                         "country_code": country_code,
                         "name_ru": country_name_ru,
+                        "opensky_name": opensky_name,
                         "min_lat": float(bounding_box[0]),
                         "min_lon": float(bounding_box[1]),
                         "max_lat": float(bounding_box[2]),
@@ -170,4 +171,14 @@ def get_all_aeroplanes():
         print(f"  Найдено {len(aeroplanes)} самолётов")
 
     print(f"Всего получено {len(all_aeroplanes)} самолётов")
-    return countries_data, all_aeroplanes
+
+    # Дедупликация по icao24 (самолёты могут попадать в несколько стран из-за пересечения границ)
+    seen = set()
+    unique_aeroplanes = []
+    for plane in all_aeroplanes:
+        if plane["icao24"] not in seen:
+            seen.add(plane["icao24"])
+            unique_aeroplanes.append(plane)
+
+    print(f"После дедупликации: {len(unique_aeroplanes)} уникальных самолётов")
+    return countries_data, unique_aeroplanes

@@ -50,6 +50,7 @@ def fill_tables(db_manager):
 
     Получает данные о странах и самолётах через API и вставляет
     их в соответствующие таблицы базы данных.
+    Перед заполнением очищает таблицы от старых данных.
 
     Args:
         db_manager (DBManager): экземпляр менеджера БД с активным подключением.
@@ -58,6 +59,13 @@ def fill_tables(db_manager):
     countries_data, aeroplanes_data = get_all_aeroplanes()
 
     print("\nЗаполнение таблиц...")
+    # Очистка таблиц перед заполнением
+    cursor = db_manager.connection.cursor()
+    cursor.execute("DELETE FROM aeroplanes")
+    cursor.execute("DELETE FROM countries")
+    db_manager.connection.commit()
+    cursor.close()
+
     db_manager.insert_countries(countries_data)
     db_manager.insert_aeroplanes(aeroplanes_data)
     print("База данных заполнена")
