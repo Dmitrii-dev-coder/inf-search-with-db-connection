@@ -102,7 +102,7 @@ def get_aeroplanes_for_country(min_lat, min_lon, max_lat, max_lon):
     # Формируем bounding box для запроса
     bounding_box = f"{min_lon},{max_lon},{min_lat},{max_lat}"
 
-    url = f"{API_CONFIG['opensky_base_url']}/states/all"
+    url = API_CONFIG["opensky_url"]
     params = {"boundingBox": bounding_box}
 
     aeroplanes = []

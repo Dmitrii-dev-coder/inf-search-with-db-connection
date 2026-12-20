@@ -19,10 +19,10 @@ DB_CONFIG = {
     "password": os.getenv("DB_PASSWORD", "postgres"),
 }
 
-# URL-ы API
+# URL-ы API (читаются из переменных окружения)
 API_CONFIG = {
-    "opensky_base_url": "https://opensky-network.org/api/rest/v1",
-    "nominatim_url": "https://nominatim.openstreetmap.org/search",
+    "opensky_url": os.getenv("OPENSKY_URL", "https://opensky-network.org/api/states/all"),
+    "nominatim_url": os.getenv("NOMINATIM_URL", "https://nominatim.openstreetmap.org/search"),
 }
 
 # Список выбранных стран для отслеживания (не менее 4, минимум 10)
