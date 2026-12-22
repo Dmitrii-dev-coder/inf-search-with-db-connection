@@ -5,9 +5,13 @@
 Используются моки для имитации ответов API.
 """
 
-from unittest.mock import patch, MagicMock
-from src.api import get_country_bounding_boxes, get_aeroplanes_for_country, get_all_aeroplanes
+from unittest.mock import MagicMock, patch
 
+from src.api import (
+    get_aeroplanes_for_country,
+    get_all_aeroplanes,
+    get_country_bounding_boxes,
+)
 
 # Проверка функций get_country_bounding_boxes, get_aeroplanes_for_country из модуля src.api
 # 0 Проверка функции get_country_bounding_boxes
@@ -18,9 +22,11 @@ def test_001_get_country_bounding_boxes_returns_list():
     """Тест 001 Проверяет, что функция возвращает список"""
     with patch("src.api.requests.get") as mock_get:
         mock_response = MagicMock()
-        mock_response.json.return_value = [{
-            "boundingbox": ["55.0", "60.0", "30.0", "35.0"],
-        }]
+        mock_response.json.return_value = [
+            {
+                "boundingbox": ["55.0", "60.0", "30.0", "35.0"],
+            }
+        ]
         mock_response.raise_for_status.return_value = None
         mock_get.return_value = mock_response
 
@@ -32,9 +38,11 @@ def test_002_get_country_bounding_boxes_contains_country_data():
     """Тест 002 Проверяет, что в результатах есть данные о странах"""
     with patch("src.api.requests.get") as mock_get:
         mock_response = MagicMock()
-        mock_response.json.return_value = [{
-            "boundingbox": ["55.0", "60.0", "30.0", "35.0"],
-        }]
+        mock_response.json.return_value = [
+            {
+                "boundingbox": ["55.0", "60.0", "30.0", "35.0"],
+            }
+        ]
         mock_response.raise_for_status.return_value = None
         mock_get.return_value = mock_response
 
@@ -64,7 +72,22 @@ def test_004_get_aeroplanes_for_country_returns_list():
         mock_response = MagicMock()
         mock_response.json.return_value = {
             "states": [
-                ["123456", "BAW142", "gb", "", 50.0, 10.0, 50.0, "", "", 200.0, 1000.0, "", "", 1234567890],
+                [
+                    "123456",
+                    "BAW142",
+                    "gb",
+                    "",
+                    50.0,
+                    10.0,
+                    50.0,
+                    "",
+                    "",
+                    200.0,
+                    1000.0,
+                    "",
+                    "",
+                    1234567890,
+                ],
             ]
         }
         mock_response.raise_for_status.return_value = None
@@ -80,7 +103,22 @@ def test_005_get_aeroplanes_for_country_contains_plane_data():
         mock_response = MagicMock()
         mock_response.json.return_value = {
             "states": [
-                ["123456", "BAW142", "gb", "", 50.0, 10.0, 50.0, "", "", 200.0, 1000.0, "", "", 1234567890],
+                [
+                    "123456",
+                    "BAW142",
+                    "gb",
+                    "",
+                    50.0,
+                    10.0,
+                    50.0,
+                    "",
+                    "",
+                    200.0,
+                    1000.0,
+                    "",
+                    "",
+                    1234567890,
+                ],
             ]
         }
         mock_response.raise_for_status.return_value = None
@@ -128,14 +166,17 @@ def test_007_get_aeroplanes_for_country_with_missing_fields():
 def test_008_get_all_aeroplanes_returns_tuple():
     """Тест 008 Проверяет, что функция возвращает кортеж (countries, aeroplanes)"""
     with patch("src.api.requests.get") as mock_get:
+
         def mock_side_effect(*args, **kwargs):
             mock_response = MagicMock()
             mock_response.raise_for_status.return_value = None
             # Для Nominatim возвращаем данные о стране
             if "nominatim" in args[0]:
-                mock_response.json.return_value = [{
-                    "boundingbox": ["55.0", "60.0", "30.0", "35.0"],
-                }]
+                mock_response.json.return_value = [
+                    {
+                        "boundingbox": ["55.0", "60.0", "30.0", "35.0"],
+                    }
+                ]
             # Для OpenSky возвращаем данные о самолётах
             else:
                 mock_response.json.return_value = {"states": []}
@@ -159,14 +200,46 @@ def test_009_get_all_aeroplanes_deduplicates():
             call_count[0] += 1
             # Первый вызов — Nominatim (страны), второй — OpenSky (самолёты)
             if "nominatim" in args[0]:
-                mock_response.json.return_value = [{
-                    "boundingbox": ["55.0", "60.0", "30.0", "35.0"],
-                }]
+                mock_response.json.return_value = [
+                    {
+                        "boundingbox": ["55.0", "60.0", "30.0", "35.0"],
+                    }
+                ]
             else:
                 mock_response.json.return_value = {
                     "states": [
-                        ["123456", "BAW142", "gb", "", 50.0, 10.0, 50.0, "", "", 200.0, 1000.0, "", "", 1234567890],
-                        ["123456", "BAW142", "gb", "", 50.0, 10.0, 50.0, "", "", 200.0, 1000.0, "", "", 1234567890],
+                        [
+                            "123456",
+                            "BAW142",
+                            "gb",
+                            "",
+                            50.0,
+                            10.0,
+                            50.0,
+                            "",
+                            "",
+                            200.0,
+                            1000.0,
+                            "",
+                            "",
+                            1234567890,
+                        ],
+                        [
+                            "123456",
+                            "BAW142",
+                            "gb",
+                            "",
+                            50.0,
+                            10.0,
+                            50.0,
+                            "",
+                            "",
+                            200.0,
+                            1000.0,
+                            "",
+                            "",
+                            1234567890,
+                        ],
                     ]
                 }
             return mock_response
@@ -182,6 +255,7 @@ def test_010_get_all_aeroplanes_with_request_exception():
     """Тест 010 Проверяет, что обработка ошибки запроса не вызывает падение"""
     with patch("src.api.requests.get") as mock_get:
         import requests
+
         mock_get.side_effect = requests.exceptions.RequestException("Network error")
 
         result = get_all_aeroplanes()

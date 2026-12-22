@@ -4,9 +4,7 @@
 Проверка конфигурации приложения: чтение .env, значения по умолчанию.
 """
 
-import os
-from src.config import DB_CONFIG, API_CONFIG, COUNTRIES
-
+from src.config import API_CONFIG, COUNTRIES, DB_CONFIG
 
 # Проверка функций DB_CONFIG, API_CONFIG, COUNTRIES из модуля src.config
 # 0 Проверка функции DB_CONFIG

@@ -6,9 +6,9 @@
 
 from src.utils import create_aeroplanes_table, create_speed_table, format_callsign
 
-
 # Проверка функций format_callsign из модуля src.utils
 # 0 Проверка функции format_callsign
+
 
 def test_001_format_callsign_with_valid_callsign():
     """Тест 001 Проверяет, что валидный позывной возвращается без изменений"""
