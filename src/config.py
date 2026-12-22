@@ -54,9 +54,15 @@ DB_CONFIG = {
 
 # URL-ы API (читаются из переменных окружения)
 API_CONFIG = {
-    "opensky_url": env_vars.get("OPENSKY_URL", "https://opensky-network.org/api/states/all"),
-    "nominatim_url": env_vars.get("NOMINATIM_URL", "https://nominatim.openstreetmap.org/search"),
-    "opensky_base_url": env_vars.get("OPENSKY_BASE_URL", "https://opensky-network.org/api/rest/v1"),
+    "opensky_url": env_vars.get(
+        "OPENSKY_URL", "https://opensky-network.org/api/states/all"
+    ),
+    "nominatim_url": env_vars.get(
+        "NOMINATIM_URL", "https://nominatim.openstreetmap.org/search"
+    ),
+    "opensky_base_url": env_vars.get(
+        "OPENSKY_BASE_URL", "https://opensky-network.org/api/rest/v1"
+    ),
 }
 
 # Список выбранных стран для отслеживания (не менее 4, минимум 10)

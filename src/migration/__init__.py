@@ -27,10 +27,7 @@ def create_tables(db_manager):
     migration_dir = os.path.join(os.path.dirname(__file__))
 
     # Сортируем файлы для правильного порядка выполнения
-    sql_files = sorted([
-        f for f in os.listdir(migration_dir)
-        if f.endswith(".sql")
-    ])
+    sql_files = sorted([f for f in os.listdir(migration_dir) if f.endswith(".sql")])
 
     for sql_file in sql_files:
         sql_path = os.path.join(migration_dir, sql_file)

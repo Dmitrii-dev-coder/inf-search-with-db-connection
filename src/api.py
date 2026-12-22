@@ -43,16 +43,11 @@ def get_country_bounding_boxes():
             "limit": 1,
         }
 
-        headers = {
-            "User-Agent": "AircraftTracker/1.0 (coursework-project)"
-        }
+        headers = {"User-Agent": "AircraftTracker/1.0 (coursework-project)"}
 
         try:
             response = requests.get(
-                API_CONFIG["nominatim_url"],
-                params=params,
-                headers=headers,
-                timeout=10
+                API_CONFIG["nominatim_url"], params=params, headers=headers, timeout=10
             )
             response.raise_for_status()
             data = response.json()
@@ -62,16 +57,18 @@ def get_country_bounding_boxes():
                 bounding_box = country_info.get("boundingbox", [])
 
                 if bounding_box:
-                    countries_data.append({
-                        "name": country_name,
-                        "country_code": country_code,
-                        "name_ru": country_name_ru,
-                        "opensky_name": opensky_name,
-                        "min_lat": float(bounding_box[0]),
-                        "min_lon": float(bounding_box[1]),
-                        "max_lat": float(bounding_box[2]),
-                        "max_lon": float(bounding_box[3]),
-                    })
+                    countries_data.append(
+                        {
+                            "name": country_name,
+                            "country_code": country_code,
+                            "name_ru": country_name_ru,
+                            "opensky_name": opensky_name,
+                            "min_lat": float(bounding_box[0]),
+                            "min_lon": float(bounding_box[1]),
+                            "max_lat": float(bounding_box[2]),
+                            "max_lon": float(bounding_box[3]),
+                        }
+                    )
 
         except requests.exceptions.RequestException as error:
             print(f"Ошибка при получении данных о стране {country_name}: {error}")
@@ -127,16 +124,18 @@ def get_aeroplanes_for_country(min_lat, min_lon, max_lat, max_lon):
             # state[9] = velocity
             # state[10] = altitude
             # state[13] = last_contact
-            aeroplanes.append({
-                "icao24": state[0] if len(state) > 0 else "",
-                "callsign": state[1].strip() if len(state) > 1 and state[1] else "",
-                "country": state[2] if len(state) > 2 else "",
-                "longitude": state[5] if len(state) > 5 and state[5] else 0.0,
-                "latitude": state[6] if len(state) > 6 and state[6] else 0.0,
-                "velocity": state[9] if len(state) > 9 and state[9] else 0.0,
-                "altitude": state[10] if len(state) > 10 and state[10] else 0.0,
-                "last_contact": state[13] if len(state) > 13 and state[13] else 0,
-            })
+            aeroplanes.append(
+                {
+                    "icao24": state[0] if len(state) > 0 else "",
+                    "callsign": state[1].strip() if len(state) > 1 and state[1] else "",
+                    "country": state[2] if len(state) > 2 else "",
+                    "longitude": state[5] if len(state) > 5 and state[5] else 0.0,
+                    "latitude": state[6] if len(state) > 6 and state[6] else 0.0,
+                    "velocity": state[9] if len(state) > 9 and state[9] else 0.0,
+                    "altitude": state[10] if len(state) > 10 and state[10] else 0.0,
+                    "last_contact": state[13] if len(state) > 13 and state[13] else 0,
+                }
+            )
 
     except requests.exceptions.RequestException as error:
         print(f"Ошибка при получении данных о самолётах: {error}")
@@ -168,7 +167,7 @@ def get_all_aeroplanes():
             country["min_lat"],
             country["min_lon"],
             country["max_lat"],
-            country["max_lon"]
+            country["max_lon"],
         )
         all_aeroplanes.extend(aeroplanes)
         print(f"  Найдено {len(aeroplanes)} самолётов")

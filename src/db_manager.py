@@ -77,19 +77,22 @@ class DBManager:
 
         with self.connection.cursor() as cursor:
             for country in countries_data:
-                cursor.execute("""
+                cursor.execute(
+                    """
                     INSERT INTO countries (name, country_code, opensky_name, min_lat, min_lon, max_lat, max_lon)
                     VALUES (%s, %s, %s, %s, %s, %s, %s)
                     ON CONFLICT DO NOTHING
-                """, (
-                    country["name"],
-                    country["country_code"],
-                    country["opensky_name"],
-                    country["min_lat"],
-                    country["min_lon"],
-                    country["max_lat"],
-                    country["max_lon"],
-                ))
+                """,
+                    (
+                        country["name"],
+                        country["country_code"],
+                        country["opensky_name"],
+                        country["min_lat"],
+                        country["min_lon"],
+                        country["max_lat"],
+                        country["max_lon"],
+                    ),
+                )
         self.connection.commit()
         print(f"Вставлено {len(countries_data)} записей о странах")
 
@@ -107,21 +110,24 @@ class DBManager:
 
         with self.connection.cursor() as cursor:
             for plane in aeroplanes_data:
-                cursor.execute("""
+                cursor.execute(
+                    """
                     INSERT INTO aeroplanes (icao24, callsign, country, longitude, latitude,
                                            velocity, altitude, last_contact)
                     VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
                     ON CONFLICT DO NOTHING
-                """, (
-                    plane["icao24"],
-                    plane["callsign"],
-                    plane["country"],
-                    plane["longitude"],
-                    plane["latitude"],
-                    plane["velocity"],
-                    plane["altitude"],
-                    plane["last_contact"],
-                ))
+                """,
+                    (
+                        plane["icao24"],
+                        plane["callsign"],
+                        plane["country"],
+                        plane["longitude"],
+                        plane["latitude"],
+                        plane["velocity"],
+                        plane["altitude"],
+                        plane["last_contact"],
+                    ),
+                )
         self.connection.commit()
         print(f"Вставлено {len(aeroplanes_data)} записей о самолётах")
 
@@ -141,7 +147,8 @@ class DBManager:
             self.connect()
 
         with self.connection.cursor(row_factory=dict_row) as cursor:
-            cursor.execute("""
+            cursor.execute(
+                """
                 SELECT
                     c.name,
                     c.country_code,
@@ -150,7 +157,8 @@ class DBManager:
                 LEFT JOIN aeroplanes a ON c.opensky_name = a.country
                 GROUP BY c.id, c.name, c.country_code
                 ORDER BY aeroplanes_count DESC
-            """)
+            """
+            )
             return cursor.fetchall()
 
     def get_all_aeroplanes(self):
@@ -166,12 +174,14 @@ class DBManager:
             self.connect()
 
         with self.connection.cursor(row_factory=dict_row) as cursor:
-            cursor.execute("""
+            cursor.execute(
+                """
                 SELECT id, icao24, callsign, country, longitude, latitude,
                        velocity, altitude, last_contact
                 FROM aeroplanes
                 ORDER BY velocity DESC
-            """)
+            """
+            )
             return cursor.fetchall()
 
     def get_avg_speed(self):
@@ -188,10 +198,12 @@ class DBManager:
             self.connect()
 
         with self.connection.cursor(row_factory=dict_row) as cursor:
-            cursor.execute("""
+            cursor.execute(
+                """
                 SELECT AVG(velocity) AS avg_speed
                 FROM aeroplanes
-            """)
+            """
+            )
             result = cursor.fetchone()
             if result and result["avg_speed"] is not None:
                 return float(result["avg_speed"])
@@ -214,13 +226,16 @@ class DBManager:
         avg_speed = self.get_avg_speed()
 
         with self.connection.cursor(row_factory=dict_row) as cursor:
-            cursor.execute("""
+            cursor.execute(
+                """
                 SELECT id, icao24, callsign, country, longitude, latitude,
                        velocity, altitude, last_contact
                 FROM aeroplanes
                 WHERE velocity > %s
                 ORDER BY velocity DESC
-            """, (avg_speed,))
+            """,
+                (avg_speed,),
+            )
             return cursor.fetchall(), avg_speed
 
     def get_aeroplanes_with_keyword(self, keyword):
@@ -242,11 +257,14 @@ class DBManager:
             self.connect()
 
         with self.connection.cursor(row_factory=dict_row) as cursor:
-            cursor.execute("""
+            cursor.execute(
+                """
                 SELECT id, icao24, callsign, country, longitude, latitude,
                        velocity, altitude, last_contact
                 FROM aeroplanes
                 WHERE callsign ILIKE %s
                 ORDER BY callsign
-            """, (f"%{keyword}%",))
+            """,
+                (f"%{keyword}%",),
+            )
             return cursor.fetchall()
