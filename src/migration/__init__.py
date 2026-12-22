@@ -6,7 +6,7 @@
 """
 
 import os
-from src.db_manager import DBManager
+
 from src.api import get_all_aeroplanes
 
 

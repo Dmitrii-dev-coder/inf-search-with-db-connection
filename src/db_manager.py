@@ -8,6 +8,7 @@
 
 import psycopg
 from psycopg.rows import dict_row
+
 from src.config import DB_CONFIG
 
 

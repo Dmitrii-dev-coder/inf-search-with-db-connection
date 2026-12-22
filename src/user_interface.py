@@ -8,8 +8,9 @@
 from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
-from src.db_manager import DBManager
-from src.utils import create_aeroplanes_table, create_speed_table, format_callsign
+
+from src.utils import (create_aeroplanes_table, create_speed_table,
+                       format_callsign)
 
 console = Console()
 
@@ -190,7 +191,7 @@ def search_aeroplanes_by_keyword(db_manager):
     ))
 
     console.print("[dim]Позывной состоит из кода авиакомпании и номера рейса (например BAW142).[/dim]")
-    console.print("[dim]Введите код авиакомпании, например: BAW (British Airways), RYR (Ryanair), ACA (Air Canada)[/dim]")
+    console.print("[dim]Введите код: BAW (British Airways), RYR (Ryanair), ACA (Air Canada)[/dim]")
     console.print("")
     keyword = console.input("Введите ключевое слово: ").strip()
 

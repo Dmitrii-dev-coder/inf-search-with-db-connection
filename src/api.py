@@ -5,8 +5,10 @@
 и данных о самолётах через OpenSky API.
 """
 
-import requests
 import time
+
+import requests
+
 from src.config import API_CONFIG, COUNTRIES
 
 
