@@ -151,15 +151,27 @@ def test_008_get_all_aeroplanes_returns_tuple():
 def test_009_get_all_aeroplanes_deduplicates():
     """Тест 009 Проверяет, что дубликаты самолётов удаляются"""
     with patch("src.api.requests.get") as mock_get:
-        mock_response = MagicMock()
-        mock_response.json.return_value = {
-            "states": [
-                ["123456", "BAW142", "gb", "", 50.0, 10.0, 50.0, "", "", 200.0, 1000.0, "", "", 1234567890],
-                ["123456", "BAW142", "gb", "", 50.0, 10.0, 50.0, "", "", 200.0, 1000.0, "", "", 1234567890],
-            ]
-        }
-        mock_response.raise_for_status.return_value = None
-        mock_get.return_value = mock_response
+        call_count = [0]
+
+        def mock_side_effect(*args, **kwargs):
+            mock_response = MagicMock()
+            mock_response.raise_for_status.return_value = None
+            call_count[0] += 1
+            # Первый вызов — Nominatim (страны), второй — OpenSky (самолёты)
+            if "nominatim" in args[0]:
+                mock_response.json.return_value = [{
+                    "boundingbox": ["55.0", "60.0", "30.0", "35.0"],
+                }]
+            else:
+                mock_response.json.return_value = {
+                    "states": [
+                        ["123456", "BAW142", "gb", "", 50.0, 10.0, 50.0, "", "", 200.0, 1000.0, "", "", 1234567890],
+                        ["123456", "BAW142", "gb", "", 50.0, 10.0, 50.0, "", "", 200.0, 1000.0, "", "", 1234567890],
+                    ]
+                }
+            return mock_response
+
+        mock_get.side_effect = mock_side_effect
 
         countries, aeroplanes = get_all_aeroplanes()
         icao24_list = [a["icao24"] for a in aeroplanes]
