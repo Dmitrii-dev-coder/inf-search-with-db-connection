@@ -5,7 +5,7 @@
 и заполнения их данными.
 """
 
-import os
+from pathlib import Path
 
 from src.api import get_all_aeroplanes
 
@@ -24,13 +24,13 @@ def create_tables(db_manager):
         db_manager.connect()
 
     # Путь к папке с SQL-файлами
-    migration_dir = os.path.join(os.path.dirname(__file__))
+    migration_dir = Path(__file__).parent
 
     # Сортируем файлы для правильного порядка выполнения
-    sql_files = sorted([f for f in os.listdir(migration_dir) if f.endswith(".sql")])
+    sql_files = sorted([f.name for f in migration_dir.iterdir() if f.suffix == ".sql"])
 
     for sql_file in sql_files:
-        sql_path = os.path.join(migration_dir, sql_file)
+        sql_path = migration_dir / sql_file
         with open(sql_path, "r", encoding="utf-8") as file:
             sql_query = file.read()
 

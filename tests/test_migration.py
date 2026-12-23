@@ -16,34 +16,34 @@ from src.migration import create_tables, fill_tables
 def test_001_create_table_countries_sql_exists():
     """Тест 001 Проверяет, что SQL-файл для таблицы countries существует"""
     migration_dir = os.path.join(os.path.dirname(__file__), "..", "src", "migration")
-    sql_path = os.path.join(migration_dir, "create_table_countries.sql")
-    assert os.path.exists(sql_path), "Файл create_table_countries.sql не найден"
+    sql_path = os.path.join(migration_dir, "01_create_countries.sql")
+    assert os.path.exists(sql_path), "Файл 01_create_countries.sql не найден"
 
 
 def test_002_create_table_aeroplanes_sql_exists():
     """Тест 002 Проверяет, что SQL-файл для таблицы aeroplanes существует"""
     migration_dir = os.path.join(os.path.dirname(__file__), "..", "src", "migration")
-    sql_path = os.path.join(migration_dir, "create_table_aeroplanes.sql")
-    assert os.path.exists(sql_path), "Файл create_table_aeroplanes.sql не найден"
+    sql_path = os.path.join(migration_dir, "02_create_aeroplanes.sql")
+    assert os.path.exists(sql_path), "Файл 02_create_aeroplanes.sql не найден"
 
 
 def test_003_create_table_countries_sql_not_empty():
     """Тест 003 Проверяет, что SQL-файл для таблицы countries не пустой"""
     migration_dir = os.path.join(os.path.dirname(__file__), "..", "src", "migration")
-    sql_path = os.path.join(migration_dir, "create_table_countries.sql")
+    sql_path = os.path.join(migration_dir, "01_create_countries.sql")
     with open(sql_path, "r", encoding="utf-8") as file:
         content = file.read().strip()
-        assert len(content) > 0, "Файл create_table_countries.sql пустой"
+        assert len(content) > 0, "Файл 01_create_countries.sql пустой"
         assert "CREATE TABLE" in content.upper(), "В файле нет CREATE TABLE"
 
 
 def test_004_create_table_aeroplanes_sql_not_empty():
     """Тест 004 Проверяет, что SQL-файл для таблицы aeroplanes не пустой"""
     migration_dir = os.path.join(os.path.dirname(__file__), "..", "src", "migration")
-    sql_path = os.path.join(migration_dir, "create_table_aeroplanes.sql")
+    sql_path = os.path.join(migration_dir, "02_create_aeroplanes.sql")
     with open(sql_path, "r", encoding="utf-8") as file:
         content = file.read().strip()
-        assert len(content) > 0, "Файл create_table_aeroplanes.sql пустой"
+        assert len(content) > 0, "Файл 02_create_aeroplanes.sql пустой"
         assert "CREATE TABLE" in content.upper(), "В файле нет CREATE TABLE"
 
 
