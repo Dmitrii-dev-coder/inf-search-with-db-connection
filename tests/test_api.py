@@ -7,11 +7,8 @@
 
 from unittest.mock import MagicMock, patch
 
-from src.api import (
-    get_aeroplanes_for_country,
-    get_all_aeroplanes,
-    get_country_bounding_boxes,
-)
+from src.api import (get_aeroplanes_for_country, get_all_aeroplanes,
+                     get_country_bounding_boxes)
 
 # Проверка функций get_country_bounding_boxes, get_aeroplanes_for_country из модуля src.api
 # 0 Проверка функции get_country_bounding_boxes
@@ -166,21 +163,23 @@ def test_007_get_aeroplanes_for_country_with_missing_fields():
 def test_008_get_all_aeroplanes_returns_tuple():
     """Тест 008 Проверяет, что функция возвращает кортеж (countries, aeroplanes)"""
     with patch("src.api.requests.get") as mock_get:
+        # Для Nominatim возвращаем данные о странах
+        nominatim_response = MagicMock()
+        nominatim_response.raise_for_status.return_value = None
+        nominatim_response.json.return_value = [
+            {
+                "boundingbox": ["55.0", "60.0", "30.0", "35.0"],
+            }
+        ]
+        # Для OpenSky возвращаем данные о самолётах
+        opensky_response = MagicMock()
+        opensky_response.raise_for_status.return_value = None
+        opensky_response.json.return_value = {"states": []}
 
         def mock_side_effect(*args, **kwargs):
-            mock_response = MagicMock()
-            mock_response.raise_for_status.return_value = None
-            # Для Nominatim возвращаем данные о стране
             if "nominatim" in args[0]:
-                mock_response.json.return_value = [
-                    {
-                        "boundingbox": ["55.0", "60.0", "30.0", "35.0"],
-                    }
-                ]
-            # Для OpenSky возвращаем данные о самолётах
-            else:
-                mock_response.json.return_value = {"states": []}
-            return mock_response
+                return nominatim_response
+            return opensky_response
 
         mock_get.side_effect = mock_side_effect
 
@@ -192,57 +191,58 @@ def test_008_get_all_aeroplanes_returns_tuple():
 def test_009_get_all_aeroplanes_deduplicates():
     """Тест 009 Проверяет, что дубликаты самолётов удаляются"""
     with patch("src.api.requests.get") as mock_get:
-        call_count = [0]
+        # Для Nominatim возвращаем данные о странах
+        nominatim_response = MagicMock()
+        nominatim_response.raise_for_status.return_value = None
+        nominatim_response.json.return_value = [
+            {
+                "boundingbox": ["55.0", "60.0", "30.0", "35.0"],
+            }
+        ]
+        # Для OpenSky возвращаем дублирующиеся самолёты
+        opensky_response = MagicMock()
+        opensky_response.raise_for_status.return_value = None
+        opensky_response.json.return_value = {
+            "states": [
+                [
+                    "123456",
+                    "BAW142",
+                    "gb",
+                    "",
+                    50.0,
+                    10.0,
+                    50.0,
+                    "",
+                    "",
+                    200.0,
+                    1000.0,
+                    "",
+                    "",
+                    1234567890,
+                ],
+                [
+                    "123456",
+                    "BAW142",
+                    "gb",
+                    "",
+                    50.0,
+                    10.0,
+                    50.0,
+                    "",
+                    "",
+                    200.0,
+                    1000.0,
+                    "",
+                    "",
+                    1234567890,
+                ],
+            ]
+        }
 
         def mock_side_effect(*args, **kwargs):
-            mock_response = MagicMock()
-            mock_response.raise_for_status.return_value = None
-            call_count[0] += 1
-            # Первый вызов — Nominatim (страны), второй — OpenSky (самолёты)
             if "nominatim" in args[0]:
-                mock_response.json.return_value = [
-                    {
-                        "boundingbox": ["55.0", "60.0", "30.0", "35.0"],
-                    }
-                ]
-            else:
-                mock_response.json.return_value = {
-                    "states": [
-                        [
-                            "123456",
-                            "BAW142",
-                            "gb",
-                            "",
-                            50.0,
-                            10.0,
-                            50.0,
-                            "",
-                            "",
-                            200.0,
-                            1000.0,
-                            "",
-                            "",
-                            1234567890,
-                        ],
-                        [
-                            "123456",
-                            "BAW142",
-                            "gb",
-                            "",
-                            50.0,
-                            10.0,
-                            50.0,
-                            "",
-                            "",
-                            200.0,
-                            1000.0,
-                            "",
-                            "",
-                            1234567890,
-                        ],
-                    ]
-                }
-            return mock_response
+                return nominatim_response
+            return opensky_response
 
         mock_get.side_effect = mock_side_effect
 
