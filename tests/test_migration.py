@@ -5,10 +5,8 @@
 """
 
 import os
-from unittest.mock import patch, MagicMock, PropertyMock
-from src.migration import create_tables, fill_tables
-from src.db_manager import DBManager
 
+from src.migration import create_tables, fill_tables
 
 # Проверка функций create_tables, fill_tables из модуля src.migration
 # 0 Проверка функции create_tables
@@ -62,6 +60,7 @@ def test_006_fill_tables_function_exists():
 def test_007_create_tables_function_signature():
     """Тест 007 Проверяет, что create_tables принимает один аргумент"""
     import inspect
+
     sig = inspect.signature(create_tables)
     params = list(sig.parameters.keys())
     assert "db_manager" in params, "create_tables должен принимать db_manager"
@@ -70,6 +69,7 @@ def test_007_create_tables_function_signature():
 def test_008_fill_tables_function_signature():
     """Тест 008 Проверяет, что fill_tables принимает один аргумент"""
     import inspect
+
     sig = inspect.signature(fill_tables)
     params = list(sig.parameters.keys())
     assert "db_manager" in params, "fill_tables должен принимать db_manager"
