@@ -7,10 +7,13 @@
 
 from rich.console import Console
 from rich.panel import Panel
-from rich.table import Table
 
-from src.utils import (create_aeroplanes_table, create_speed_table,
-                       format_callsign)
+from src.utils import (
+    create_aeroplanes_table,
+    create_countries_table,
+    create_speed_table,
+    format_callsign,
+)
 
 console = Console()
 
@@ -21,11 +24,13 @@ def show_menu():
 
     Выводит список доступных опций с номерами для выбора.
     """
-    console.print(Panel.fit(
-        "МЕНЮ ПРОГРАММЫ",
-        title="[bold blue]Информационная система[/bold blue]",
-        border_style="blue"
-    ))
+    console.print(
+        Panel.fit(
+            "МЕНЮ ПРОГРАММЫ",
+            title="[bold blue]Информационная система[/bold blue]",
+            border_style="blue",
+        )
+    )
     console.print("")
     console.print("[bold green]1.[/bold green] Список стран и количество самолётов")
     console.print("[bold green]2.[/bold green] Список всех самолётов")
@@ -46,11 +51,13 @@ def show_countries_and_count(db_manager):
     Args:
         db_manager (DBManager): экземпляр менеджера БД.
     """
-    console.print(Panel.fit(
-        "Страны и количество самолётов",
-        title="[bold cyan]Статистика[/bold cyan]",
-        border_style="cyan"
-    ))
+    console.print(
+        Panel.fit(
+            "Страны и количество самолётов",
+            title="[bold cyan]Статистика[/bold cyan]",
+            border_style="cyan",
+        )
+    )
 
     results = db_manager.get_countries_and_aeroplanes_count()
 
@@ -58,18 +65,11 @@ def show_countries_and_count(db_manager):
         console.print("[yellow]Нет данных[/yellow]")
         return
 
-    table = Table(title="Страны и количество самолётов")
-    table.add_column("[bold]№[/bold]", style="dim", width=4)
-    table.add_column("[bold]Страна[/bold]")
-    table.add_column("[bold]Код[/bold]", width=6)
-    table.add_column("[bold]Самолётов[/bold]", justify="right", style="green")
+    table = create_countries_table("Страны и количество самолётов")
 
     for idx, row in enumerate(results, 1):
         table.add_row(
-            str(idx),
-            row["name"],
-            row["country_code"],
-            str(row["aeroplanes_count"])
+            str(idx), row["name"], row["country_code"], str(row["aeroplanes_count"])
         )
 
     console.print(table)
@@ -84,11 +84,13 @@ def show_all_aeroplanes(db_manager):
     Args:
         db_manager (DBManager): экземпляр менеджера БД.
     """
-    console.print(Panel.fit(
-        "Список всех самолётов",
-        title="[bold cyan]Все воздушные суда[/bold cyan]",
-        border_style="cyan"
-    ))
+    console.print(
+        Panel.fit(
+            "Список всех самолётов",
+            title="[bold cyan]Все воздушные суда[/bold cyan]",
+            border_style="cyan",
+        )
+    )
 
     results = db_manager.get_all_aeroplanes()
 
@@ -127,11 +129,13 @@ def show_avg_speed(db_manager):
     """
     avg_speed = db_manager.get_avg_speed()
 
-    console.print(Panel.fit(
-        f"Средняя скорость: [bold green]{avg_speed:.2f}[/bold green] м/с",
-        title="[bold cyan]Средняя скорость[/bold cyan]",
-        border_style="cyan"
-    ))
+    console.print(
+        Panel.fit(
+            f"Средняя скорость: [bold green]{avg_speed:.2f}[/bold green] м/с",
+            title="[bold cyan]Средняя скорость[/bold cyan]",
+            border_style="cyan",
+        )
+    )
 
 
 def show_high_speed_aeroplanes(db_manager):
@@ -144,11 +148,13 @@ def show_high_speed_aeroplanes(db_manager):
     Args:
         db_manager (DBManager): экземпляр менеджера БД.
     """
-    console.print(Panel.fit(
-        "Самолёты со скоростью выше средней",
-        title="[bold cyan]Высокоскоростные самолёты[/bold cyan]",
-        border_style="cyan"
-    ))
+    console.print(
+        Panel.fit(
+            "Самолёты со скоростью выше средней",
+            title="[bold cyan]Высокоскоростные самолёты[/bold cyan]",
+            border_style="cyan",
+        )
+    )
 
     results, avg_speed = db_manager.get_aeroplanes_with_higher_speed()
 
@@ -184,14 +190,20 @@ def search_aeroplanes_by_keyword(db_manager):
     Args:
         db_manager (DBManager): экземпляр менеджера БД.
     """
-    console.print(Panel.fit(
-        "Поиск самолётов по ключевому слову",
-        title="[bold cyan]Поиск[/bold cyan]",
-        border_style="cyan"
-    ))
+    console.print(
+        Panel.fit(
+            "Поиск самолётов по ключевому слову",
+            title="[bold cyan]Поиск[/bold cyan]",
+            border_style="cyan",
+        )
+    )
 
-    console.print("[dim]Позывной состоит из кода авиакомпании и номера рейса (например BAW142).[/dim]")
-    console.print("[dim]Введите код: BAW (British Airways), RYR (Ryanair), ACA (Air Canada)[/dim]")
+    console.print(
+        "[dim]Позывной состоит из кода авиакомпании и номера рейса (например BAW142).[/dim]"
+    )
+    console.print(
+        "[dim]Введите код: BAW (British Airways), RYR (Ryanair), ACA (Air Canada)[/dim]"
+    )
     console.print("")
     keyword = console.input("Введите ключевое слово: ").strip()
 
@@ -202,7 +214,9 @@ def search_aeroplanes_by_keyword(db_manager):
     results = db_manager.get_aeroplanes_with_keyword(keyword)
 
     if not results:
-        console.print(f"[yellow]Самолёты с позывным, содержащим '{keyword}', не найдены[/yellow]")
+        console.print(
+            f"[yellow]Самолёты с позывным, содержащим '{keyword}', не найдены[/yellow]"
+        )
         return
 
     console.print(f"[green]Найдено {len(results)} самолётов[/green]")
@@ -248,11 +262,13 @@ def run_interface(db_manager):
         elif choice == "5":
             search_aeroplanes_by_keyword(db_manager)
         elif choice == "0":
-            console.print(Panel.fit(
-                "Программа завершена",
-                title="[bold red]До свидания![/bold red]",
-                border_style="red"
-            ))
+            console.print(
+                Panel.fit(
+                    "Программа завершена",
+                    title="[bold red]До свидания![/bold red]",
+                    border_style="red",
+                )
+            )
             break
         else:
             console.print("[red]Неверный ввод. Попробуйте снова.[/red]")
