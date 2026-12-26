@@ -5,21 +5,23 @@
 чтобы избежать дублирования кода в тестах.
 """
 
+from typing import Generator
+
 from unittest.mock import MagicMock, patch
 
 import pytest
 
 
 @pytest.fixture
-def mock_nominatim_response():
+def mock_nominatim_response() -> MagicMock:
     """
-    Создать замок ответа Nominatim API.
+    Создать мак ответа Nominatim API.
 
     Возвращает объект MagicMock, имитирующий ответ Nominatim
     с данными о географических границах страны.
 
     Returns:
-        MagicMock: замок ответа с boundingbox.
+        MagicMock: мак ответа с boundingbox.
     """
     mock_response = MagicMock()
     mock_response.json.return_value = [
@@ -32,15 +34,15 @@ def mock_nominatim_response():
 
 
 @pytest.fixture
-def mock_opensky_response():
+def mock_opensky_response() -> MagicMock:
     """
-    Создать замок ответа OpenSky API с данными о самолётах.
+    Создать мак ответа OpenSky API с данными о самолётах.
 
     Возвращает объект MagicMock, имитирующий ответ OpenSky
     с одним тестовым самолётом.
 
     Returns:
-        MagicMock: замок ответа с states.
+        MagicMock: мак ответа с states.
     """
     mock_response = MagicMock()
     mock_response.json.return_value = {
@@ -68,15 +70,15 @@ def mock_opensky_response():
 
 
 @pytest.fixture
-def mock_opensky_empty_response():
+def mock_opensky_empty_response() -> MagicMock:
     """
-    Создать замок пустого ответа OpenSky API.
+    Создать мак пустого ответа OpenSky API.
 
     Возвращает объект MagicMock, имитирующий пустой ответ OpenSky
     без данных о самолётах.
 
     Returns:
-        MagicMock: замок пустого ответа с пустым states.
+        MagicMock: мак пустого ответа с пустым states.
     """
     mock_response = MagicMock()
     mock_response.json.return_value = {"states": []}
@@ -85,19 +87,21 @@ def mock_opensky_empty_response():
 
 
 @pytest.fixture
-def mock_api_responses(mock_nominatim_response, mock_opensky_response):
+def mock_api_responses(
+    mock_nominatim_response: MagicMock, mock_opensky_response: MagicMock
+) -> Generator[MagicMock, None, None]:
     """
     Создать моки для всех вызовов API в get_all_aeroplanes().
 
-    Возвращает замок, который возвращает правильный ответ
+    Возвращает мак, который возвращает правильный ответ
     для Nominatim и OpenSky вызовов.
 
     Args:
-        mock_nominatim_response: замок ответа Nominatim.
-        mock_opensky_response: замок ответа OpenSky.
+        mock_nominatim_response: мак ответа Nominatim.
+        mock_opensky_response: мак ответа OpenSky.
 
     Returns:
-        MagicMock: настроенный замок requests.get.
+        MagicMock: настроенный мак requests.get.
     """
     with patch("src.api.requests.get") as mock_get:
 
@@ -111,7 +115,7 @@ def mock_api_responses(mock_nominatim_response, mock_opensky_response):
 
 
 @pytest.fixture
-def patch_api_requests():
+def patch_api_requests() -> Generator[MagicMock, None, None]:
     """
     Создать универсальный патч для requests.get.
 
@@ -119,7 +123,7 @@ def patch_api_requests():
     Используется с mock_get.return_value для настройки ответа.
 
     Yields:
-        MagicMock: замок requests.get.
+        MagicMock: мак requests.get.
     """
     with patch("src.api.requests.get") as mock_get:
         yield mock_get
