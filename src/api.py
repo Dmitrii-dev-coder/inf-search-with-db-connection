@@ -5,12 +5,14 @@
 и данных о самолётах через OpenSky API.
 """
 
+from typing import Any
+
 import requests
 
 from src.config import API_CONFIG, COUNTRIES
 
 
-def get_country_bounding_boxes():
+def get_country_bounding_boxes() -> list[dict[str, Any]]:
     """
     Получить границы (bounding box) для каждой выбранной страны.
 
@@ -45,7 +47,7 @@ def get_country_bounding_boxes():
 
         try:
             response = requests.get(
-                API_CONFIG["nominatim_url"], params=params, headers=headers, timeout=10
+                API_CONFIG["nominatim_url"], params=params, headers=headers, timeout=10  # type: ignore
             )
             response.raise_for_status()
             data = response.json()
@@ -62,8 +64,8 @@ def get_country_bounding_boxes():
                             "name_ru": country_name_ru,
                             "opensky_name": opensky_name,
                             "min_lat": float(bounding_box[0]),
-                            "min_lon": float(bounding_box[1]),
-                            "max_lat": float(bounding_box[2]),
+                            "max_lat": float(bounding_box[1]),
+                            "min_lon": float(bounding_box[2]),
                             "max_lon": float(bounding_box[3]),
                         }
                     )
@@ -74,7 +76,9 @@ def get_country_bounding_boxes():
     return countries_data
 
 
-def get_aeroplanes_for_country(min_lat, min_lon, max_lat, max_lon):
+def get_aeroplanes_for_country(
+    min_lat: float, min_lon: float, max_lat: float, max_lon: float, country_name: str
+) -> list[dict[str, Any]]:
     """
     Получить список самолётов в воздушном пространстве указанной страны.
 
@@ -86,6 +90,7 @@ def get_aeroplanes_for_country(min_lat, min_lon, max_lat, max_lon):
         min_lon (float): минимальная долгота
         max_lat (float): максимальная широта
         max_lon (float): максимальная долгота
+        country_name (str): название страны для фильтрации
 
     Returns:
         list: Список словарей с данными о самолётах. Каждый словарь содержит:
@@ -99,7 +104,7 @@ def get_aeroplanes_for_country(min_lat, min_lon, max_lat, max_lon):
             - last_contact (int): время последнего контакта
     """
     # Формируем bounding box для запроса
-    bounding_box = f"{min_lon},{max_lon},{min_lat},{max_lat}"
+    bounding_box = f"{min_lon},{min_lat},{max_lon},{max_lat}"
 
     url = API_CONFIG["opensky_url"]
     params = {"boundingBox": bounding_box}
@@ -107,7 +112,7 @@ def get_aeroplanes_for_country(min_lat, min_lon, max_lat, max_lon):
     aeroplanes = []
 
     try:
-        response = requests.get(url, params=params, timeout=30)
+        response = requests.get(url, params=params, timeout=30)  # type: ignore
         response.raise_for_status()
         data = response.json()
 
@@ -138,10 +143,13 @@ def get_aeroplanes_for_country(min_lat, min_lon, max_lat, max_lon):
     except requests.exceptions.RequestException as error:
         print(f"Ошибка при получении данных о самолётах: {error}")
 
+    # Фильтрация по стране (country из данных OpenSky)
+    aeroplanes = [plane for plane in aeroplanes if plane["country"] == country_name]
+
     return aeroplanes
 
 
-def get_all_aeroplanes():
+def get_all_aeroplanes() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """
     Получить данные о странах и самолётах для всех выбранных стран.
 
@@ -166,6 +174,7 @@ def get_all_aeroplanes():
             country["min_lon"],
             country["max_lat"],
             country["max_lon"],
+            country["name"],
         )
         all_aeroplanes.extend(aeroplanes)
         print(f"  Найдено {len(aeroplanes)} самолётов")

@@ -72,7 +72,7 @@ def test_004_get_aeroplanes_for_country_returns_list(patch_api_requests):
         ]
     }
 
-    result = get_aeroplanes_for_country(40.0, -10.0, 60.0, 10.0)
+    result = get_aeroplanes_for_country(40.0, -10.0, 60.0, 10.0, "gb")
     assert isinstance(result, list)
 
 
@@ -99,7 +99,7 @@ def test_005_get_aeroplanes_for_country_contains_plane_data(patch_api_requests):
         ]
     }
 
-    result = get_aeroplanes_for_country(40.0, -10.0, 60.0, 10.0)
+    result = get_aeroplanes_for_country(40.0, -10.0, 60.0, 10.0, "gb")
     if result:
         assert "icao24" in result[0]
         assert "callsign" in result[0]
@@ -111,7 +111,7 @@ def test_006_get_aeroplanes_for_country_with_empty_states(patch_api_requests):
     """Тест 006 Проверяет, что пустой список состояний возвращает пустой список"""
     patch_api_requests.return_value.json.return_value = {"states": []}
 
-    result = get_aeroplanes_for_country(40.0, -10.0, 60.0, 10.0)
+    result = get_aeroplanes_for_country(40.0, -10.0, 60.0, 10.0, "gb")
     assert result == []
 
 
@@ -123,7 +123,7 @@ def test_007_get_aeroplanes_for_country_with_missing_fields(patch_api_requests):
         ]
     }
 
-    result = get_aeroplanes_for_country(40.0, -10.0, 60.0, 10.0)
+    result = get_aeroplanes_for_country(40.0, -10.0, 60.0, 10.0, "gb")
     if result:
         assert result[0]["icao24"] == "123456"
         assert result[0]["callsign"] == ""

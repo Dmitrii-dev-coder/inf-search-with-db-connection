@@ -8,14 +8,10 @@
 from rich.console import Console
 from rich.panel import Panel
 
-from src.utils import (
-    create_aeroplanes_table,
-    create_countries_table,
-    create_speed_table,
-    format_callsign,
-)
+from src.utils import (create_aeroplanes_table, create_countries_table,
+                       create_speed_table, format_callsign)
 
-console = Console()
+console = Console(color_system="windows")
 
 
 def show_menu():
@@ -128,6 +124,10 @@ def show_avg_speed(db_manager):
         db_manager (DBManager): экземпляр менеджера БД.
     """
     avg_speed = db_manager.get_avg_speed()
+
+    if avg_speed == 0.0:
+        console.print("[yellow]Нет данных о самолётах[/yellow]")
+        return
 
     console.print(
         Panel.fit(

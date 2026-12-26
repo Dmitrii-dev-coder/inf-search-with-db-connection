@@ -31,7 +31,7 @@ class DBManager:
         self.config = config or DB_CONFIG
         self.connection = None
 
-    def connect(self):
+    def connect(self) -> None:
         """
         Установить соединение с базой данных PostgreSQL.
 
@@ -57,13 +57,13 @@ class DBManager:
                 password=self.config["password"],
             )
 
-    def close(self):
+    def close(self) -> None:
         """Закрыть соединение с базой данных."""
         if self.connection:
             self.connection.close()
             self.connection = None
 
-    def insert_countries(self, countries_data):
+    def insert_countries(self, countries_data: list) -> None:
         """
         Вставить данные о странах в таблицу countries.
 
@@ -96,7 +96,7 @@ class DBManager:
         self.connection.commit()
         print(f"Вставлено {len(countries_data)} записей о странах")
 
-    def insert_aeroplanes(self, aeroplanes_data):
+    def insert_aeroplanes(self, aeroplanes_data: list) -> None:
         """
         Вставить данные о самолётах в таблицу aeroplanes.
 
@@ -131,7 +131,7 @@ class DBManager:
         self.connection.commit()
         print(f"Вставлено {len(aeroplanes_data)} записей о самолётах")
 
-    def get_countries_and_aeroplanes_count(self):
+    def get_countries_and_aeroplanes_count(self) -> list[dict]:
         """
         Получить список всех стран и количество самолётов в их воздушных пространствах.
 
@@ -161,7 +161,7 @@ class DBManager:
             )
             return cursor.fetchall()
 
-    def get_all_aeroplanes(self):
+    def get_all_aeroplanes(self) -> list[dict]:
         """
         Получить список всех воздушных судов.
 
@@ -184,15 +184,13 @@ class DBManager:
             )
             return cursor.fetchall()
 
-    def get_avg_speed(self):
+    def get_avg_speed(self) -> float:
         """
         Получить среднюю скорость по всем самолётам.
 
         Использует агрегатную функцию AVG для вычисления среднего значения.
 
-        Returns:
-            float: средняя скорость самолётов.
-                Возвращает 0.0, если самолёты отсутствуют.
+
         """
         if not self.connection:
             self.connect()
@@ -209,7 +207,7 @@ class DBManager:
                 return float(result["avg_speed"])
             return 0.0
 
-    def get_aeroplanes_with_higher_speed(self):
+    def get_aeroplanes_with_higher_speed(self) -> tuple[list[dict], float]:
         """
         Получить список всех самолётов, у которых скорость выше средней.
 
@@ -238,7 +236,7 @@ class DBManager:
             )
             return cursor.fetchall(), avg_speed
 
-    def get_aeroplanes_with_keyword(self, keyword):
+    def get_aeroplanes_with_keyword(self, keyword: str) -> list[dict]:
         """
         Получить список всех самолётов, в позывном которых содержатся переданные символы.
 

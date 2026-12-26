@@ -5,25 +5,25 @@
 Параметры читаются из файла .env.
 """
 
-import os
+from pathlib import Path
 
 # Функция для чтения переменных из .env файла
 
 
-def read_env_file(filepath):
+def read_env_file(filepath: str | Path) -> dict[str, str]:
     """
     Прочитать файл .env и вернуть словарь с переменными.
 
     Args:
-        filepath (str): путь к файлу .env.
+        filepath (str | Path): путь к файлу .env.
 
     Returns:
         dict: словарь с парами ключ-значение из .env файла.
     """
-    env_vars = {}
+    data: dict[str, str] = {}
 
-    if not os.path.exists(filepath):
-        return env_vars
+    if not Path(filepath).exists():
+        return data
 
     with open(filepath, "r", encoding="utf-8-sig") as file:
         for line in file:
@@ -33,13 +33,13 @@ def read_env_file(filepath):
                 continue
             if "=" in line:
                 key, value = line.split("=", 1)
-                env_vars[key.strip()] = value.strip()
+                data[key.strip()] = value.strip()
 
-    return env_vars
+    return data
 
 
 # Чтение переменных окружения из .env файла
-env_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), ".env")
+env_path = Path(__file__).parent.parent / ".env"
 env_vars = read_env_file(env_path)
 
 
@@ -59,9 +59,6 @@ API_CONFIG = {
     ),
     "nominatim_url": env_vars.get(
         "NOMINATIM_URL", "https://nominatim.openstreetmap.org/search"
-    ),
-    "opensky_base_url": env_vars.get(
-        "OPENSKY_BASE_URL", "https://opensky-network.org/api/rest/v1"
     ),
 }
 

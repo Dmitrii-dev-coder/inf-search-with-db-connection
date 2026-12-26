@@ -57,11 +57,10 @@ def fill_tables(db_manager):
 
     print("\nЗаполнение таблиц...")
     # Очистка таблиц перед заполнением
-    cursor = db_manager.connection.cursor()
-    cursor.execute("DELETE FROM aeroplanes")
-    cursor.execute("DELETE FROM countries")
-    db_manager.connection.commit()
-    cursor.close()
+    with db_manager.connection.cursor() as cursor:
+        cursor.execute("TRUNCATE TABLE aeroplanes RESTART IDENTITY")
+        cursor.execute("TRUNCATE TABLE countries RESTART IDENTITY")
+        db_manager.connection.commit()
 
     db_manager.insert_countries(countries_data)
     db_manager.insert_aeroplanes(aeroplanes_data)

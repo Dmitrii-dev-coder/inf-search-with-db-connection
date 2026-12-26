@@ -41,9 +41,15 @@ CREATE DATABASE aircraft_db
 
 ## Запуск
 
+**Обязательно запускайте через cmd.exe** — это необходимо для корректной работы цветного вывода библиотеки rich и правильной обработки UTF-8 кодировки:
+
 ```powershell
 cmd /c "set PGCLIENTENCODING=UTF8 && poetry run python main.py"
 ```
+
+> **Важно:** Запуск через консоль PyCharm или кнопку «Выполнить» не поддерживает ANSI-коды цветов, поэтому интерфейс будет отображаться без цветов.
+
+
 
 ## Использование
 
@@ -93,8 +99,8 @@ Inf_search_with_db_connection/
 │   ├── utils.py               # Вспомогательные функции
 │   └── migration/
 │       ├── __init__.py        # Создание таблиц и заполнение данными
-│       ├── create_table_1.sql # SQL: создание таблицы countries
-│       └── create_table_2.sql # SQL: создание таблицы aeroplanes
+│       ├── 01_create_countries.sql  # SQL: создание таблицы countries
+│       └── 02_create_aeroplanes.sql # SQL: создание таблицы aeroplanes
 └── tests/
     ├── __init__.py
     ├── test_api.py            # Тесты для API
