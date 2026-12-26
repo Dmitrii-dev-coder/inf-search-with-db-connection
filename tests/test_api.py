@@ -13,7 +13,7 @@ from src.api import (get_aeroplanes_for_country, get_all_aeroplanes,
 # 1 Проверка функции get_aeroplanes_for_country
 
 
-def test_001_get_country_bounding_boxes_returns_list(patch_api_requests):
+def test_001_get_country_bounding_boxes_returns_list(patch_api_requests) -> None:
     """Тест 001 Проверяет, что функция возвращает список"""
     patch_api_requests.return_value.json.return_value = [
         {
@@ -25,7 +25,9 @@ def test_001_get_country_bounding_boxes_returns_list(patch_api_requests):
     assert isinstance(result, list)
 
 
-def test_002_get_country_bounding_boxes_contains_country_data(patch_api_requests):
+def test_002_get_country_bounding_boxes_contains_country_data(
+    patch_api_requests,
+) -> None:
     """Тест 002 Проверяет, что в результатах есть данные о странах"""
     patch_api_requests.return_value.json.return_value = [
         {
@@ -41,7 +43,7 @@ def test_002_get_country_bounding_boxes_contains_country_data(patch_api_requests
         assert "max_lon" in result[0]
 
 
-def test_003_get_country_bounding_boxes_with_empty_response(patch_api_requests):
+def test_003_get_country_bounding_boxes_with_empty_response(patch_api_requests) -> None:
     """Тест 003 Проверяет, что пустой ответ API возвращает пустой список"""
     patch_api_requests.return_value.json.return_value = []
 
@@ -49,7 +51,7 @@ def test_003_get_country_bounding_boxes_with_empty_response(patch_api_requests):
     assert result == []
 
 
-def test_004_get_aeroplanes_for_country_returns_list(patch_api_requests):
+def test_004_get_aeroplanes_for_country_returns_list(patch_api_requests) -> None:
     """Тест 004 Проверяет, что функция возвращает список"""
     patch_api_requests.return_value.json.return_value = {
         "states": [
@@ -76,7 +78,7 @@ def test_004_get_aeroplanes_for_country_returns_list(patch_api_requests):
     assert isinstance(result, list)
 
 
-def test_005_get_aeroplanes_for_country_contains_plane_data(patch_api_requests):
+def test_005_get_aeroplanes_for_country_contains_plane_data(patch_api_requests) -> None:
     """Тест 005 Проверяет, что в результатах есть данные о самолётах"""
     patch_api_requests.return_value.json.return_value = {
         "states": [
@@ -107,7 +109,7 @@ def test_005_get_aeroplanes_for_country_contains_plane_data(patch_api_requests):
         assert "altitude" in result[0]
 
 
-def test_006_get_aeroplanes_for_country_with_empty_states(patch_api_requests):
+def test_006_get_aeroplanes_for_country_with_empty_states(patch_api_requests) -> None:
     """Тест 006 Проверяет, что пустой список состояний возвращает пустой список"""
     patch_api_requests.return_value.json.return_value = {"states": []}
 
@@ -115,7 +117,7 @@ def test_006_get_aeroplanes_for_country_with_empty_states(patch_api_requests):
     assert result == []
 
 
-def test_007_get_aeroplanes_for_country_with_missing_fields(patch_api_requests):
+def test_007_get_aeroplanes_for_country_with_missing_fields(patch_api_requests) -> None:
     """Тест 007 Проверяет, что отсутствующие поля возвращают значения по умолчанию"""
     patch_api_requests.return_value.json.return_value = {
         "states": [
@@ -130,21 +132,21 @@ def test_007_get_aeroplanes_for_country_with_missing_fields(patch_api_requests):
         assert result[0]["velocity"] == 0.0
 
 
-def test_008_get_all_aeroplanes_returns_tuple(mock_api_responses):
+def test_008_get_all_aeroplanes_returns_tuple(mock_api_responses) -> None:
     """Тест 008 Проверяет, что функция возвращает кортеж (countries, aeroplanes)"""
     result = get_all_aeroplanes()
     assert isinstance(result, tuple)
     assert len(result) == 2
 
 
-def test_009_get_all_aeroplanes_deduplicates(mock_api_responses):
+def test_009_get_all_aeroplanes_deduplicates(mock_api_responses) -> None:
     """Тест 009 Проверяет, что дубликаты самолётов удаляются"""
     countries, aeroplanes = get_all_aeroplanes()
     icao24_list = [a["icao24"] for a in aeroplanes]
     assert len(icao24_list) == len(set(icao24_list))
 
 
-def test_010_get_all_aeroplanes_with_request_exception(patch_api_requests):
+def test_010_get_all_aeroplanes_with_request_exception(patch_api_requests) -> None:
     """Тест 010 Проверяет, что обработка ошибки запроса не вызывает падение"""
     import requests
 
