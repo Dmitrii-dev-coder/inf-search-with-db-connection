@@ -88,6 +88,7 @@ Inf_search_with_db_connection/
 ├── poetry.lock                # Фиксированные версии
 ├── .env                       # Параметры подключения к БД
 ├── .env_sample                # Шаблон .env
+├── .flake8                    # Настройки flake8
 ├── .gitignore
 ├── README.md                  # Документация
 ├── src/
@@ -101,10 +102,13 @@ Inf_search_with_db_connection/
 │       ├── __init__.py        # Создание таблиц и заполнение данными
 │       ├── 01_create_countries.sql  # SQL: создание таблицы countries
 │       └── 02_create_aeroplanes.sql # SQL: создание таблицы aeroplanes
+├── htmlcov/                   # HTML-отчёт покрытия кода
 └── tests/
     ├── __init__.py
+    ├── conftest.py            # Фикстуры pytest для моков
     ├── test_api.py            # Тесты для API
     ├── test_config.py         # Тесты для конфигурации
+    ├── test_migration.py      # Тесты для миграций
     └── test_utils.py          # Тесты для утилит
 ```
 
@@ -116,7 +120,7 @@ Inf_search_with_db_connection/
 - **rich** — красивый вывод в консоли
 - **Poetry** — управление зависимостями
 - **pytest** — фреймворк для тестирования
-- **flake8 / isort / mypy** — линтеры и проверка типов
+- **flake8 / isort / mypy / black** — линтеры, форматирование и проверка типов
 
 ## API
 
